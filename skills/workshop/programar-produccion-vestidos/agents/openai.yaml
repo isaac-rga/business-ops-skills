@@ -1,0 +1,4 @@
+interface:
+  display_name: "Programación de producción de Vestidos"
+  short_description: "Coordina el plan de producción de vestidos"
+  default_prompt: "Usa $programar-produccion-vestidos para preparar una propuesta con los pedidos vigentes, sin aplicarla todavía."
