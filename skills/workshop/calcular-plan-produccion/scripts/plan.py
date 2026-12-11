@@ -9,7 +9,9 @@ from pathlib import Path
 
 
 EXTRA_SLOTS = 2
+MAX_POSITION = 23
 WEEK = timedelta(days=7)
+MIN_SAMPLE_DISPLACEMENT_MARGIN = 7
 
 
 def calendar_date(value):
@@ -38,6 +40,12 @@ def read_items(config):
         seen.add(key)
         if item["kind"] not in ("vestido", "accesorio"):
             raise ValueError(f"Tipo inválido: {key}")
+        if "dress_key" in item:
+            dress_key = item["dress_key"]
+            if item["kind"] != "accesorio" or (
+                dress_key is not None and (not isinstance(dress_key, str) or not dress_key.strip())
+            ):
+                raise ValueError(f"Vínculo de vestido inválido: {key}")
         calendar_date(item["due"])
         if "item_id" in item:
             item_id = item["item_id"]
@@ -63,7 +71,8 @@ def schedule_dates(config, items, capacity):
     if not isinstance(reservations, list):
         raise ValueError("reserved_dresses debe ser una lista de ocupaciones verificadas fuera de items")
     counts = defaultdict(lambda: {"vestido": 0, "accesorio": 0})
-    limits = {"vestido": capacity, "accesorio": EXTRA_SLOTS}
+    limits = {"vestido": capacity, "accesorio": accessory_capacity(capacity)}
+    issues = []
     seen = {item["key"] for item in items}
     for reservation in reservations:
         key = reservation["key"]
@@ -73,11 +82,13 @@ def schedule_dates(config, items, capacity):
         finish = friday(reservation["finish"])
         if finish >= today:
             counts[finish]["vestido"] += 1
+            if finish in closed:
+                issues.append({"key": key, "reason": "programada_en_viernes_cerrado"})
 
     assignments = []
-    issues = []
     scheduled_dresses = defaultdict(list)
     movable = []
+    linked_accessories = []
 
     def row(item, finish, reason):
         due = calendar_date(item["due"])
@@ -88,8 +99,11 @@ def schedule_dates(config, items, capacity):
             alert = "margen_cero_por_revisar"
         elif margin is not None and margin < 0:
             alert = "atraso"
+        elif item["kind"] == "vestido" and margin is not None and margin < MIN_SAMPLE_DISPLACEMENT_MARGIN:
+            alert = "margen_corto_por_revisar"
         return {
             "key": item["key"],
+            **({"dress_key": item["dress_key"]} if "dress_key" in item else {}),
             "due": item["due"],
             "retailer": item.get("retailer"),
             "current_finish": current,
@@ -117,6 +131,8 @@ def schedule_dates(config, items, capacity):
             friday(item["finish"])
             counts[current][item["kind"]] += 1
             assignments.append(row(item, current, "programada_conservada"))
+            if current in closed:
+                issue(item, "programada_en_viernes_cerrado")
             if not verified_local_time(item.get("current_time")):
                 issue(item, "programada_sin_hora_verificada")
             elif item["kind"] == "vestido" and item.get("lace_blocked") is not True:
@@ -133,7 +149,13 @@ def schedule_dates(config, items, capacity):
                 issue(item, "encaje_asignado_no_verificado")
             if not retailer_rank(item)[1]:
                 issue(item, "retailer_no_clasificado")
-        movable.append(item)
+        if "dress_key" in item:
+            linked_accessories.append(item)
+        elif limits[item["kind"]] == 0:
+            assignments.append(row(item, None, "accesorio_sin_posicion_disponible"))
+            issue(item, "accesorio_sin_posicion_disponible")
+        else:
+            movable.append(item)
 
     ordered = sorted(movable, key=date_priority)
     week = first
@@ -174,7 +196,8 @@ def schedule_dates(config, items, capacity):
             position = dresses.index(sample)
             for destination in range(protected_prefix, position):
                 displaced = dresses[destination:position]
-                if all(days[i] == days[i + 1] or days[i + 1] < calendar_date(item["due"])
+                if all(days[i] == days[i + 1]
+                       or (calendar_date(item["due"]) - days[i + 1]).days >= MIN_SAMPLE_DISPLACEMENT_MARGIN
                        for i, item in enumerate(displaced, destination)):
                     dresses[destination:position + 1] = [sample, *displaced]
                     break
@@ -194,12 +217,48 @@ def schedule_dates(config, items, capacity):
                 "after": after[key],
             })
 
+    # Resolve links after sample priority has finalized the dresses' dates and order.
+    dress_keys = {item["key"] for item in items if item["kind"] == "vestido"}
+    dress_rows = {x["key"]: x for x in assignments if x["key"] in dress_keys}
+    dress_order = {key: i for i, key in enumerate(dress_rows)}
+    for item in sorted(linked_accessories, key=lambda x: dress_order.get(x["dress_key"], len(dress_order))):
+        parent = dress_rows.get(item["dress_key"])
+        finish = calendar_date(parent["finish"]) if parent and parent["finish"] else None
+        if finish is None:
+            reason = "accesorio_sin_vestido_verificado"
+        elif finish < first or finish in closed:
+            reason = "accesorio_fecha_vestido_no_habilitada"
+        elif counts[finish]["accesorio"] >= limits["accesorio"]:
+            reason = "accesorio_sin_posicion_disponible"
+        else:
+            counts[finish]["accesorio"] += 1
+            assignments.append(row(item, finish, "accesorio_con_vestido"))
+            continue
+        assignments.append(row(item, None, reason))
+        issue(item, reason)
+        if parent is not None:
+            issue(parent, reason)
+
+    items_by_key = {item["key"]: item for item in items}
+    for assignment in assignments:
+        item = items_by_key[assignment["key"]]
+        if "dress_key" not in item or assignment["reason"] != "programada_conservada":
+            continue
+        parent = dress_rows.get(item["dress_key"])
+        if not parent or not parent["finish"]:
+            issue(item, "accesorio_sin_vestido_verificado")
+        elif assignment["finish"] != parent["finish"]:
+            issue(item, "accesorio_programado_en_otra_fecha")
+            issue(parent, "accesorio_programado_en_otra_fecha")
+
+    # Keep the dress/accessory pair intact; alternatives here only move dresses.
+    linked_dress_keys = {item["dress_key"] for item in items if "dress_key" in item}
     # Alternatives compare against the base plan and never consume one another's slots.
     alternatives = []
     movable_dresses = {item["key"]: item for item in movable if item["kind"] == "vestido"}
     for before in assignments:
         item = movable_dresses.get(before["key"])
-        if item is None or before["margin_days"] >= 0:
+        if item is None or before["key"] in linked_dress_keys or before["margin_days"] >= 0:
             continue
         finish = calendar_date(before["finish"])
         alternatives_for_item = (
@@ -207,7 +266,7 @@ def schedule_dates(config, items, capacity):
             for day in sorted(scheduled_dresses)
             if first <= day < finish and day not in closed and counts[day]["vestido"] == capacity
             for other in sorted(scheduled_dresses[day], key=date_priority)
-            if calendar_date(other["due"]) >= finish
+            if other["key"] not in linked_dress_keys and calendar_date(other["due"]) >= finish
         )
         candidate = next(alternatives_for_item, None)
         if candidate is not None:
@@ -267,31 +326,62 @@ def date_priority(item):
     )
 
 
+def accessory_capacity(dress_capacity):
+    return min(EXTRA_SLOTS, MAX_POSITION - dress_capacity)
+
+
 def assign_hours(items, capacity):
     by_day = defaultdict(list)
     for item in items:
         by_day[calendar_date(item["finish"])].append(item)
 
+    dress_dates = {item["key"]: item["finish"] for item in items if item["kind"] == "vestido"}
+    items_by_key = {item["key"]: item for item in items}
     assignments = []
+    issues = []
     for day, group in sorted(by_day.items()):
-        for kind, start, limit in (("vestido", 1, capacity), ("accesorio", capacity + 1, EXTRA_SLOTS)):
-            ordered = sorted((item for item in group if item["kind"] == kind), key=lambda x: x["due"])
-            if len(ordered) > limit:
-                raise ValueError(f"{day}: el grupo excede el cupo de {kind}")
-            slots = range(start, start + len(ordered))
+        dress_positions = {}
+        for kind, start, limit in (("vestido", 1, capacity), ("accesorio", capacity + 1, accessory_capacity(capacity))):
+            ordered = sorted(
+                (item for item in group if item["kind"] == kind),
+                key=lambda x: (dress_positions.get(x.get("dress_key"), MAX_POSITION + 1), x["due"]),
+            )
+            slots = range(start, start + limit)
             reserved = {}
+            pending = {}
             for item in ordered:
-                if "position" not in item:
-                    continue
-                hour = item["position"]
-                if type(hour) is not int or hour not in slots or hour in reserved:
-                    raise ValueError(f"{day}: posición inválida o repetida para {item['key']}")
-                reserved[hour] = item
-            remaining = iter(item for item in ordered if "position" not in item)
+                if "dress_key" in item and item["dress_key"] not in dress_positions:
+                    parent_finish = dress_dates.get(item["dress_key"])
+                    pending[item["key"]] = (
+                        "accesorio_fecha_distinta_del_vestido"
+                        if parent_finish and parent_finish != day.isoformat()
+                        else "accesorio_sin_vestido_verificado"
+                    )
+                if "position" in item:
+                    hour = item["position"]
+                    if type(hour) is int and hour > MAX_POSITION:
+                        pending[item["key"]] = "sin_posicion_disponible"
+                        continue
+                    if type(hour) is not int or hour not in slots or hour in reserved:
+                        raise ValueError(f"{day}: posición inválida o repetida para {item['key']} (máximo 23:00)")
+                    reserved[hour] = item
+            remaining = iter(item for item in ordered if "position" not in item and item["key"] not in pending)
             for hour in slots:
-                item = reserved[hour] if hour in reserved else next(remaining)
+                item = reserved[hour] if hour in reserved else next(remaining, None)
+                if item is None or item["key"] in pending:
+                    continue
                 assignments.append({"key": item["key"], "finish": day.isoformat(), "local_time": f"{hour:02d}:00:00"})
-    return {"assignments": assignments}
+                if kind == "vestido":
+                    dress_positions[item["key"]] = hour
+            for item in remaining:
+                pending[item["key"]] = "sin_posicion_disponible"
+            for key, reason in pending.items():
+                assignments.append({"key": key, "finish": day.isoformat(), "local_time": None})
+                issues.append({"key": key, "reason": reason})
+                dress_key = items_by_key[key].get("dress_key")
+                if dress_key in dress_dates:
+                    issues.append({"key": dress_key, "related_key": key, "reason": reason})
+    return {"assignments": assignments, **({"issues": issues} if issues else {})}
 
 
 def main():
@@ -304,8 +394,8 @@ def main():
         if "dress_capacity" not in config:
             raise ValueError("Falta dress_capacity. Pregunta cuántos vestidos por semana quiere programar el usuario")
         capacity = config["dress_capacity"]
-        if type(capacity) is not int or not 1 <= capacity <= 23 - EXTRA_SLOTS:
-            raise ValueError("Cupo de vestidos fuera de rango")
+        if type(capacity) is not int or not 1 <= capacity <= MAX_POSITION:
+            raise ValueError("Cupo de vestidos fuera de rango (1 a 23 posiciones)")
         items = read_items(config)
         result = schedule_dates(config, items, capacity) if args.mode == "fechas" else assign_hours(items, capacity)
     except (AttributeError, KeyError, OSError, TypeError, ValueError) as error:

@@ -6,11 +6,13 @@ Estas reglas explican cómo se proponen las fechas de fin de producción y qué 
 
 Por defecto, las nuevas fechas empiezan el viernes de la semana siguiente, según el calendario de Monterrey. En cada corrida se puede pedir que se incluya el viernes de la semana actual, siempre que no haya pasado. Se saltan los cierres confirmados.
 
-**Ejemplo:** Si calculas el miércoles 9 de diciembre de 2026, la primera opción es el viernes 18. Si indicas que se incluya la semana actual, puede empezar el viernes 11 si el Taller está abierto.
+**Ejemplo:** Si calculas el miércoles 9 de diciembre de 2026, la primera opción es el viernes 18. Si indicas que se incluya la semana actual, puede empezar el viernes 11.
 
 ## 02. Conservar las fechas Programadas
 
 La primera propuesta conserva la fecha y la hora de los vestidos Programados y cuenta su lugar en el cupo. Si un viernes está lleno, se busca el siguiente con espacio. Si ya hay más vestidos que lugares, se señala el exceso, sin moverlos ni agregar más en la primera propuesta.
+
+Si una fecha Programada vigente cae en un viernes cerrado, conserva el compromiso y señálalo por ID para revisión, incluidas las reservas fuera del rango. El cierre sigue sin admitir nuevas asignaciones.
 
 **Ejemplo:** Si caben seis vestidos y ya hay siete Programados para el viernes, el reporte muestra un vestido por encima del cupo y no agrega un octavo.
 
@@ -54,13 +56,21 @@ Si un vestido queda tarde en la primera propuesta y hay un viernes anterior llen
 
 Los accesorios que son un pedido por separado tienen hasta dos lugares por viernes. No consumen el cupo de vestidos.
 
-**Ejemplo:** Con un cupo de seis vestidos, el viernes puede tener seis vestidos y dos accesorios independientes.
+Un accesorio vinculado comparte el **Fin propuesto** de su vestido, calculado después de priorizar las muestras. Dentro de la fila de accesorios tiene posición propia: primero el accesorio del vestido que va antes ese viernes. No deduzcas el vínculo por el nombre. Si no se puede verificar, no hay cupo o el viernes no admite nuevas asignaciones, deja el accesorio **Por revisar** y señala el conjunto sin mover el vestido. Si el accesorio ya está Programada para otra fecha, conserva el compromiso y muestra el conflicto. No ofrezcas como intercambio un vestido que tenga accesorios vinculados sin evaluar el movimiento del conjunto.
 
-## 09. Adelantar muestras con encaje sin comprometer entregas
+Las posiciones van de **01:00 a 23:00**. La fila de accesorios empieza después del cupo de vestidos y admite como máximo dos posiciones dentro de ese límite. Si se agota el espacio, deja los excedentes sin hora y por revisar; no los pases al día siguiente.
 
-Cuando el Taller indique un orden de tiendas, las muestras de vestido con encaje asignado pueden pasar al frente entre las fechas tentativas o nuevas. Usa el orden indicado; las tiendas con fecha de prioridad pendiente van después de las fechadas, en el orden dado. Conserva Programadas, fechas pasadas, cupos y accesorios. Adelanta cada muestra hasta el primer lugar que no haga que otro pedido pase a margen cero o a atraso. Si solo mejora el orden dentro del mismo viernes, no cambia la fecha ni la hora vigente.
+**Ejemplo:** Con cupo de seis vestidos, si los vestidos van a las 02:00 y 05:00, sus accesorios comparten la fecha y van a las 07:00 y 08:00, en el mismo orden. Con cupo de 22 vestidos solo queda 23:00 para accesorios; con cupo de 23 no queda ninguna posición.
 
-**Ejemplo:** Una muestra de ARHA puede ocupar un viernes anterior si el vestido desplazado todavía termina antes de la entrega solicitada. Si el desplazamiento lo deja con cero días de margen, la muestra no toma ese lugar. Compara la propuesta con el cálculo sin esta prioridad.
+## 09. Adelantar muestras con encaje sin reducir el margen por debajo de 7 días
+
+Cuando el Taller indique un orden de tiendas, las muestras de vestido con encaje asignado pueden pasar al frente entre los pedidos nuevos o con fecha Tentativa. Usa el orden indicado y coloca al final las tiendas con fecha de prioridad pendiente, en el orden dado. Respeta las fechas Programadas, las fechas pasadas, los cierres y el cupo separado de accesorios.
+
+Adelanta cada muestra al primer lugar que cumpla esta condición: **todo vestido que deba pasar a una fecha de producción posterior debe conservar al menos 7 días calendario entre su fin de producción y su entrega solicitada**. Si el movimiento deja a algún vestido con menos de 7 días, prueba otro lugar. Si ninguno cumple, la muestra conserva su posición. Reordenar dentro del mismo viernes sí está permitido porque no reduce el margen. Compara la propuesta con el cálculo sin esta prioridad.
+
+Si un vestido ya tiene menos de 7 días de margen en el plan base, márcalo **Por revisar** y no permitas que el adelanto de una muestra reduzca aún más su margen. Conserva la alerta de atraso si el margen es negativo.
+
+**Ejemplo:** Si adelantar una muestra de ARHA mueve a un vestido del 18 de diciembre al 8 de enero y su entrega es el 11 de enero, su margen baja de 24 a 3 días. Ese movimiento no se permite: el vestido conserva el 18 de diciembre y la muestra busca otro lugar.
 
 ---
 

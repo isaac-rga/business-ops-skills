@@ -29,6 +29,8 @@ Cada ítem requiere `key` único, `due` con la entrega solicitada y `kind` con `
 
 Para un vestido, usa `retailer` con la etiqueta de Retailer o `null` si falta; y `lace_assigned` con `true`, `false` o `null` según Reunir. Pasa `lace_blocked: true` solo para un bloqueo confirmado. Si falta o no se puede interpretar el fin futuro de un vestido Programado, acláralo antes de calcular el cupo. Si falta la hora, el cálculo informa la inconsistencia.
 
+Para un accesorio vinculado, pasa `dress_key` con la `key` del vestido del mismo plan, a partir de un vínculo confirmado por ID. Si es vinculado pero el vínculo no se pudo verificar, pasa `dress_key: null`; omite el campo para un accesorio independiente. Los conflictos se devuelven en `issues`; un accesorio sin fecha viable queda con `finish: null` y el vestido conserva su fecha.
+
 Si el usuario solicita priorizar muestras, pasa `sample_priority` como lista ordenada de etiquetas verificadas de Retailer en Monday y conserva `model` con las etiquetas originales de Vestido, incluida `SAMPLE`. Sin esa lista el cálculo no añade prioridad por muestras. `sample_priority_review` devuelve el rango de prioridad y la fecha y margen antes y después para cada muestra elegible.
 
 **Salida.** `assignments` contiene la fecha y hora vigentes, la fecha base (o ninguna si está bloqueado), ambos márgenes, el retailer, la alerta y el motivo. `issues` lista las excepciones y `groups` detalla el cupo por viernes. `swap_options` compara la fecha y el margen de ambos vestidos antes y después de cada alternativa, sin modificar `assignments`. Consulta las [Reglas de programación del Taller](reglas-programacion-taller.md) para interpretar prioridades, alertas e intercambios.
@@ -46,3 +48,5 @@ Si el usuario solicita priorizar muestras, pasa `sample_priority` como lista ord
 ```
 
 Cada fila requiere `finish` vigente. `position` es opcional y reserva una hora local en el grupo, por ejemplo `1` para las 01:00. El script valida que la posición corresponda a un lugar real de su tipo y que sea única dentro de esa fecha. La salida `assignments` contiene `key`, `finish` y `local_time`. El valor de `dress_capacity` del bloque determina dónde empiezan las horas de los accesorios.
+
+Incluye en el mismo día el accesorio y su vestido con la misma `dress_key` confirmada que en el plan de fechas. Pasa las posiciones protegidas o expresamente aprobadas; deja que el planificador ordene los demás accesorios vinculados por la posición de su vestido. El máximo es `23`. Si se agotan las posiciones, se devuelve `local_time: null` y una incidencia por revisar; una posición explícita mayor que 23 también queda sin hora.
