@@ -1,6 +1,6 @@
 # Guardiola Business Ops
 
-![Robotina en bata de modista y con cinta métrica sobre los hombros, junto a una factura, un pedido mayorista y el calendario del taller](assets/readme-cover.webp)
+![Robotina en bata de modista coordina tres flujos: conciliar facturas de compras, procesar pedidos mayoristas y proponer fechas de producción para el taller](assets/readme-cover.webp)
 
 [Guías de uso](#guías-de-uso) · [Compras](#compras) · [Ventas mayoristas](#ventas-mayoristas) · [Taller](#taller) · [Requisitos](#requisitos)
 
