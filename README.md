@@ -1,25 +1,48 @@
 # Guardiola Business Ops
 
-Skills de IA para las operaciones de Guardiola Bridal: conciliar facturas de proveedores, procesar pedidos mayoristas y planear la producción del taller. Cada skill tiene un resultado concreto; los orquestadores conectan varias etapas cuando necesitas el flujo completo.
+![Robotina en bata de modista y con cinta métrica sobre los hombros, junto a una factura, un pedido mayorista y el calendario del taller](assets/readme-cover.webp)
 
-## ¿Por dónde empiezo?
+[Guías de uso](#guías-de-uso) · [Compras](#compras) · [Ventas mayoristas](#ventas-mayoristas) · [Taller](#taller) · [Requisitos](#requisitos)
 
-| Área | Skill de entrada | Qué obtienes |
-| --- | --- | --- |
-| Compras | [Actualizar factura de Bridal Fabrics](skills/purchases/update-bridal-fabrics-invoice/SKILL.md) | Una factura actualizada a partir del pedido, con totales conciliados y vista previa HTML. Incluye su propia plantilla. |
-| Ventas mayoristas | [Procesar orden wholesale](skills/wholesale/procesar-orden-wholesale/SKILL.md) | Una orden verificada, facturada y registrada en Monday, con un borrador de confirmación en Gmail que queda sin enviar. |
-| Taller | [Programar producción de vestidos](skills/workshop/programar-produccion-vestidos/SKILL.md) | Una propuesta de fechas y horas para revisar en Excel. El plan solo se aplica en Monday con autorización. |
+Skills de IA para las operaciones de Guardiola Bridal. Usa un orquestador para coordinar el flujo completo o pide un skill específico si solo necesitas una etapa.
 
-## Una etapa o el flujo completo
+## Guías de uso
 
-**Wholesale:** [Verificar el pedido](skills/wholesale/verificar-orden-wholesale/SKILL.md) → [Preparar la factura](skills/wholesale/facturar-orden-wholesale/SKILL.md) → [Registrar en Monday](skills/wholesale/registrar-orden-wholesale-monday/SKILL.md) → [Preparar el borrador](skills/wholesale/preparar-borrador-wholesale/SKILL.md). El orquestador pide autorización antes de avanzar a la siguiente etapa.
+Cada guía explica cómo llamar los skills, qué parámetros pasarles y qué resultado esperar, con ejemplos listos para copiar.
 
-**Taller:** [Reunir pedidos](skills/workshop/reunir-pedidos-produccion/SKILL.md) → [Calcular el plan](skills/workshop/calcular-plan-produccion/SKILL.md) → [Aplicar el plan aprobado](skills/workshop/aplicar-plan-produccion/SKILL.md). El cálculo no modifica Monday; la última etapa verifica las fechas y horas antes de marcar los pedidos como «Programada».
+- [Taller: verificar cupo y programar producción](guides/workshop.md)
+- [Compras: actualizar o revisar facturas de Bridal Fabrics](guides/purchases.md)
 
-Si solo necesitas una etapa, pide ese skill por nombre. Por ejemplo: «Usa `calcular-plan-produccion` con estos pedidos y un cupo de seis vestidos por semana. Solo quiero revisar la propuesta».
+## Compras
+
+[Actualizar factura de Bridal Fabrics](skills/purchases/update-bridal-fabrics-invoice/SKILL.md) concilia los datos del pedido y genera una copia local MHTML y una vista previa HTML con la plantilla incluida. También permite revisar importes sin editar la factura.
+
+## Ventas mayoristas
+
+[Procesar una orden wholesale](skills/wholesale/procesar-orden-wholesale/SKILL.md) coordina el pedido desde la verificación hasta el borrador de confirmación. Pide autorización para avanzar entre etapas y deja el borrador en Gmail sin enviar.
+
+[Verificar](skills/wholesale/verificar-orden-wholesale/SKILL.md) → [Facturar](skills/wholesale/facturar-orden-wholesale/SKILL.md) → [Registrar en Monday](skills/wholesale/registrar-orden-wholesale-monday/SKILL.md) → [Preparar borrador](skills/wholesale/preparar-borrador-wholesale/SKILL.md)
+
+## Taller
+
+[Verificar cupo de producción](skills/workshop/verificar-cupo-produccion/SKILL.md) comprueba si un pedido potencial cabe en el calendario vigente, sin reservar ni mover pedidos en Monday.
+
+[Programar producción de vestidos](skills/workshop/programar-produccion-vestidos/SKILL.md) prepara un Excel con fechas y horas propuestas, márgenes y estados vigentes y propuestos. Solo con autorización aplica el plan en Monday y verifica las fechas, horas y transiciones de estado.
+
+[Reunir pedidos](skills/workshop/reunir-pedidos-produccion/SKILL.md) → [Calcular el plan](skills/workshop/calcular-plan-produccion/SKILL.md) → [Aplicar el plan aprobado](skills/workshop/aplicar-plan-produccion/SKILL.md)
+
+## Requisitos
+
+Conecta solo las integraciones que use el flujo que vas a ejecutar:
+
+- **Monday:** acceso de lectura a los tableros necesarios y permiso de escritura únicamente para las operaciones autorizadas.
+- **Gmail:** acceso a la cuenta correspondiente para leer hilos y guardar borradores.
+- **Google Drive y Docs:** acceso a las plantillas y documentos necesarios para consultarlos, editarlos o exportarlos.
+
+**Herramientas locales:** Python 3 para ejecutar los scripts de planificación y cupo, un lector de `.xlsx` para revisar propuestas y un navegador para abrir las vistas previas HTML. No se requiere Google Sheets.
 
 ## Uso y mantenimiento
 
-En la instalación local, `~/.agents/skills/Guardiola Business Ops` apunta a la carpeta `skills/` de este repositorio. Si lo instalas en otro equipo, conserva `skills/` completa: las plantillas, scripts y referencias se enlazan entre sí. Las etapas que trabajan en Monday o Gmail necesitan acceso a la integración correspondiente.
+`skills/` contiene los procedimientos, plantillas y scripts. `guides/` contiene las guías de consulta. En la instalación local, `~/.agents/skills/Guardiola Business Ops` apunta a `skills/`; conserva esta carpeta completa al instalar en otro equipo.
 
 [Historial de cambios](CHANGELOG.md) · [Reglas de programación del taller](skills/workshop/calcular-plan-produccion/references/reglas-programacion-taller.md) · [Pendientes técnicos del cálculo](skills/workshop/calcular-plan-produccion/DEUDA-TECNICA.md)
