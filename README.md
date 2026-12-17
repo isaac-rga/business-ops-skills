@@ -2,8 +2,6 @@
 
 ![Robotina en bata de modista coordina tres flujos: conciliar facturas de compras, procesar pedidos mayoristas y proponer fechas de producción para el taller](assets/readme-cover.webp)
 
-[Guías de uso](#guías-de-uso) · [Compras](#compras) · [Ventas mayoristas](#ventas-mayoristas) · [Taller](#taller) · [Requisitos](#requisitos)
-
 Skills de IA para las operaciones de Guardiola Bridal. Usa un orquestador para coordinar el flujo completo o pide un skill específico si solo necesitas una etapa.
 
 ## Guías de uso
