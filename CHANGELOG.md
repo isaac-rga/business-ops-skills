@@ -4,6 +4,7 @@
 
 ### Taller
 
+- **Reunir pedidos para producción.** Un vínculo verificado a «N/A» en Inventario Encaje se reporta como material asignado porque el vestido no requiere encaje. Un vínculo confirmado vacío sigue indicando que no hay material asignado y uno que no se pudo leer queda sin verificar.
 - **Calcular plan de producción.** Aplica un margen mínimo de siete días a las fechas nuevas o recalculadas de vestidos y accesorios. Los márgenes inferiores se marcan para aprobación. Los intercambios se muestran por separado y priorizan las opciones que cumplen el mínimo para ambos vestidos. Las fechas Programadas en viernes cerrados se conservan y se señalan para revisión.
 - **Accesorios en el plan.** Los independientes buscan el primer viernes habilitado con cupo propio. Los vinculados comparten fecha con su vestido y su margen también se protege al adelantar muestras. Las posiciones de accesorios empiezan después del cupo de vestidos elegido para la corrida y terminan a las 23:00.
 - **Prioridad de muestras.** Un vínculo verificado a «N/A» cuenta como material asignado. Una muestra que no puede adelantarse no impide evaluar las demás. Las pruebas cubren el margen mínimo, los intercambios y el último lugar disponible para accesorios sin mover fechas Programadas.
