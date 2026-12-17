@@ -17,11 +17,22 @@ Parte de la factura preparada para la tienda. Busca la orden por número de fact
    | **Delivery Date** | Fecha de entrega de la factura |
    | **Wedding Date** | Fecha de boda proporcionada en el correo |
 
-2. Crea un registro por producto de la orden en **Entrantes** del tablero **Vestidos**. Toma como base el nombre de la novia tal como aparece en el correo o en la orden de compra de la tienda. Si la tienda no proporcionó el nombre de la novia, usa la referencia que compartió para esa orden. Si faltan ambos datos, pide la referencia antes de crear los ítems. Para un vestido, usa únicamente esa base como nombre del ítem. Para un accesorio, usa el formato «base – nombre del accesorio». Omite las tallas del nombre en ambos casos.
+2. Busca cada producto en todo el tablero **Vestidos**. Lista cerrada de operaciones:
+
+   - Crear solo fichas faltantes en **Entrantes**, con el nombre indicado abajo.
+   - Completar o corregir solo **Retailer**, **Vestido** y **Link to Vestido** cuando haga falta.
+
+   Conserva datos correctos, nombres y grupos existentes; no dupliques fichas. Ante coincidencias dudosas, pide aclaración antes de escribir.
+
+   Para nombrar un registro nuevo, toma como base el nombre de la novia tal como aparece en el correo o en la orden de compra de la tienda. Si la tienda no proporcionó el nombre de la novia, usa la referencia que compartió para esa orden. Si faltan ambos datos, pide la referencia antes de crear los ítems. Para un vestido, usa únicamente esa base como nombre del ítem. Para un accesorio, usa el formato «base – nombre del accesorio». Omite las tallas del nombre en ambos casos.
 
    - Vestido: `Xenia Cadenas`
    - Accesorio: `Xenia Cadenas – Mangas Joan`
 
    Asigna la tienda en **Retailer**. En la columna **Vestido**, selecciona el modelo del vestido. Si el vestido pertenece a una orden de muestras, selecciona ambos valores en esa columna: el modelo y **SAMPLE**. Para un accesorio, selecciona **Accesorio**. Vincula cada registro a la orden mediante **Link to Vestido**. Las líneas de servicios y recargos se quedan en la factura.
 
-**Cierre.** Verifica en Monday el grupo, el nombre, el PDF, el estado, los importes y las fechas. Comprueba que cada producto tenga un registro en **Entrantes** con el nombre cotejado contra el correo o la orden de compra, los campos correctos y el vínculo a la orden.
+   Requieren autorización aparte: publicar o editar actualizaciones o respuestas, adjuntar archivos al producto, programar producción y modificar otros campos o estados. Los importes y el PDF permanecen en la orden de la tienda (paso 1).
+
+   Una actualización o respuesta autorizada solo contiene especificaciones para el taller, sin datos comerciales: precios e importes con o sin símbolo (incluidos USD), descuentos, cargos o saldos. Revisa antes de guardar y comprueba después leyendo lo guardado.
+
+**Cierre.** Verifica solo mediante lectura el grupo, nombre, PDF, estado, importes y fechas de la orden; un registro por producto con los tres campos correctos; y el grupo **Entrantes** y el nombre cotejado con el correo o PO para las fichas nuevas. Informa discrepancias sin modificar datos.
