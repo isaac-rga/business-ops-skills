@@ -4,6 +4,7 @@
 
 ### Taller
 
+- **Verificar cupo de producción.** Consulta si un vestido nuevo cabe con el cupo vigente y el margen de entrega, sin reservar un lugar ni modificar Monday. Si no hay hueco directo, evalúa primero ajustes entre Tentativos y puede simular mover un Programado como alternativa por aprobar, después de verificar cupo, horas y márgenes de los pedidos afectados y sus accesorios vinculados.
 - **Reunir pedidos para producción.** Un vínculo verificado a «N/A» en Inventario Encaje se reporta como material asignado porque el vestido no requiere encaje. Un vínculo confirmado vacío sigue indicando que no hay material asignado y uno que no se pudo leer queda sin verificar.
 - **Calcular plan de producción.** Aplica un margen mínimo de siete días a las fechas nuevas o recalculadas de vestidos y accesorios. Los márgenes inferiores se marcan para aprobación. Los intercambios priorizan las opciones que cumplen el mínimo para ambos vestidos. Las fechas Programadas en viernes cerrados se conservan y se señalan para revisión.
 - **Excel del plan de producción.** Muestra el Estado propuesto junto al vigente con su motivo, usando las reglas de Aplicar plan. Los intercambios se muestran en las filas afectadas como alternativas por aprobar, sin sustituir las fechas del plan base. Se conserva Material asignado y se omite la columna del vínculo a Inventario Encaje. La guía de salida se reorganizó por secciones.
