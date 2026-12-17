@@ -13,7 +13,7 @@ Sigue [Aplicar el plan en Monday](references/monday.md) para cotejar identidades
 
 ## 2. Escribe solo lo que corresponde
 
-Copia los valores aprobados según la referencia de Monday. Al aplicar el plan completo, confirma cada pedido elegible como **Programada** después de verificar su fecha y hora. Para cambios parciales, respeta los campos autorizados.
+Copia los valores aprobados según la referencia de Monday. Al aplicar el plan completo, sigue las [transiciones de estado](references/monday.md#transiciones-de-estado) y verifica fecha y hora antes de escribir el estado aprobado. Para cambios parciales, respeta los campos autorizados.
 
 ## 3. Verifica
 
