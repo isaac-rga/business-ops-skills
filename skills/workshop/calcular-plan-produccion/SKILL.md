@@ -17,7 +17,7 @@ Para revisar la política de fechas con el Taller, usa [Reglas de programación 
 
 Lee [Entradas y salidas](references/entradas.md). Desde la carpeta del skill, ejecuta `python3 scripts/plan.py fechas entrada.json` para la corrida base y los intercambios opcionales, o `python3 scripts/plan.py horas entrada.json` para ordenar dentro de fechas vigentes.
 
-Presenta el plan por ítem y conserva las referencias y valores vigentes necesarios para cotejarlo. En fechas, muestra cupo por viernes, excepciones y alertas de margen. La corrida base conserva las horas; presenta los intercambios en una sección aparte con fechas y márgenes antes y después de ambos vestidos. No combines intercambios sin volver a comprobar que no se pisan. En horas, conserva el margen de entrega de la fecha vigente. Si el planificador rechaza la entrada, informa la causa sin sustituir el cupo ni inventar fechas.
+Presenta el plan por ítem y conserva las referencias y valores vigentes necesarios para cotejarlo. En fechas, muestra cupo por viernes, excepciones y alertas de margen. La corrida base conserva las horas; muestra los intercambios junto a los pedidos afectados, como alternativas sin aprobar, sin cambiar sus valores base. No combines intercambios sin volver a comprobar que no se pisan. En horas, conserva el margen de entrega de la fecha vigente. Si el planificador rechaza la entrada, informa la causa sin sustituir el cupo ni inventar fechas.
 
 **Propuesta de fechas para revisión:** entrega un [Excel de una sola hoja](references/salida-excel.md), salvo que el usuario pida otro formato. Conserva el resultado del planificador para cotejar la propuesta; el Excel no aplica cambios.
 

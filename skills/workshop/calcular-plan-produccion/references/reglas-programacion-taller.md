@@ -48,11 +48,11 @@ Si no hay una opción que cumpla el mínimo, marca la propuesta **Por revisar**.
 
 **Ejemplo:** Si un vestido se entrega el martes 15, terminar el viernes 11 deja cuatro días de margen. Terminar el viernes 18 implica tres días de atraso. Terminar el propio martes 15 deja un margen de cero.
 
-## 07. Presentar los intercambios por separado
+## 07. Distinguir los intercambios del plan base
 
 Si un vestido queda por debajo del margen mínimo en la primera propuesta y hay un viernes anterior lleno, se puede sugerir un intercambio con un vestido Programado del alcance. Busca primero que ambos cumplan la [regla 06](#06-proteger-el-margen-de-entrega). Si el urgente quedaría tarde y ninguna opción deja el mínimo a ambos, puede mostrarse un intercambio como excepción si mejora su margen sin dejar tarde al otro y conserva el cupo. Los vestidos fuera del rango que solo cuentan como reserva no se ofrecen para intercambio.
 
-**Ejemplo:** Si el viernes 11 está incluido y lleno, Love & Lace podría pasar del 18 al 11 para una entrega del 15. Un Guardiola ya Programado para el 11 podría pasar al 18 si se entrega el 22: ambos quedarían con cuatro días de margen. El plan base conserva a Guardiola el 11 y propone el 18 para Love & Lace. El intercambio muestra ambos cambios por separado y requiere aprobación explícita como excepción.
+**Ejemplo:** Si el viernes 11 está incluido y lleno, Love & Lace podría pasar del 18 al 11 para una entrega del 15. Un Guardiola ya Programado para el 11 podría pasar al 18 si se entrega el 22: ambos quedarían con cuatro días de margen. El plan base conserva a Guardiola el 11 y propone el 18 para Love & Lace. En el Excel, ambos movimientos aparecen como una misma alternativa junto a sus pedidos, sin sustituir las fechas del plan base. El intercambio requiere aprobación explícita como excepción.
 
 ## 08. Separar el cupo de accesorios
 
