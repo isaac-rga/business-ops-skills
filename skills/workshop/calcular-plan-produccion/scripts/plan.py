@@ -8,10 +8,9 @@ from datetime import date, time, timedelta
 from pathlib import Path
 
 
-EXTRA_SLOTS = 2
 MAX_POSITION = 23
 WEEK = timedelta(days=7)
-MIN_SAMPLE_DISPLACEMENT_MARGIN = 7
+MIN_DELIVERY_MARGIN_DAYS = 7
 
 
 def calendar_date(value):
@@ -99,7 +98,7 @@ def schedule_dates(config, items, capacity):
             alert = "margen_cero_por_revisar"
         elif margin is not None and margin < 0:
             alert = "atraso"
-        elif item["kind"] == "vestido" and margin is not None and margin < MIN_SAMPLE_DISPLACEMENT_MARGIN:
+        elif margin is not None and margin < MIN_DELIVERY_MARGIN_DAYS:
             alert = "margen_corto_por_revisar"
         return {
             "key": item["key"],
@@ -112,6 +111,9 @@ def schedule_dates(config, items, capacity):
             "current_margin_days": (due - calendar_date(current)).days if current else None,
             "margin_days": margin,
             "margin_alert": alert,
+            "requires_margin_approval": alert is not None and reason not in (
+                "programada_conservada", "fecha_pasada_conservada",
+            ),
             "reason": reason,
         }
 
@@ -145,7 +147,7 @@ def schedule_dates(config, items, capacity):
                 assignments.append(row(item, None, "bloqueado_por_encaje"))
                 issue(item, "bloqueado_por_encaje_riesgo_de_entrega")
                 continue
-            if item.get("lace_assigned") is None:
+            if material_assigned(item) is None:
                 issue(item, "encaje_asignado_no_verificado")
             if not retailer_rank(item)[1]:
                 issue(item, "retailer_no_clasificado")
@@ -158,14 +160,13 @@ def schedule_dates(config, items, capacity):
             movable.append(item)
 
     ordered = sorted(movable, key=date_priority)
-    week = first
+    next_slot = dict.fromkeys(limits, first)
     for item in ordered:
         kind = item["kind"]
-        finish = week
+        finish = next_slot[kind]
         while finish in closed or counts[finish][kind] >= limits[kind]:
             finish += WEEK
-        if kind == "vestido":
-            week = finish
+        next_slot[kind] = finish
         counts[finish][kind] += 1
         result = row(item, finish, "tentativa_recalculada" if item.get("finish") else "nueva_tentativa")
         assignments.append(result)
@@ -185,23 +186,33 @@ def schedule_dates(config, items, capacity):
         dresses = [ordered[i - first_movable] for i in indices]
         before = {assignments[i]["key"]: assignments[i] for i in indices}
         days = [calendar_date(assignments[i]["finish"]) for i in indices]
+        # A linked accessory inherits the new date, so use the earliest delivery in the set.
+        due_by_dress = {item["key"]: calendar_date(item["due"]) for item in dresses}
+        for accessory in linked_accessories:
+            key = accessory["dress_key"]
+            if key in due_by_dress:
+                due_by_dress[key] = min(due_by_dress[key], calendar_date(accessory["due"]))
         candidates = sorted(
             (item for item in dresses
-             if rank(item) is not None and item.get("lace_assigned") is True
+             if rank(item) is not None and material_assigned(item) is True
              and "sample" in {tag.strip().casefold() for tag in (item.get("model") or "").split(",")}),
             key=lambda item: (rank(item), date_priority(item)),
         )
-        protected_prefix = 0
+        # Protect each reviewed sample's position, not the whole queue before it.
+        reviewed_samples = set()
         for sample in candidates:
             position = dresses.index(sample)
-            for destination in range(protected_prefix, position):
+            for destination in range(position):
                 displaced = dresses[destination:position]
-                if all(days[i] == days[i + 1]
-                       or (calendar_date(item["due"]) - days[i + 1]).days >= MIN_SAMPLE_DISPLACEMENT_MARGIN
-                       for i, item in enumerate(displaced, destination)):
+                if all(
+                    item["key"] not in reviewed_samples
+                    and (days[i] == days[i + 1]
+                         or (due_by_dress[item["key"]] - days[i + 1]).days >= MIN_DELIVERY_MARGIN_DAYS)
+                    for i, item in enumerate(displaced, destination)
+                ):
                     dresses[destination:position + 1] = [sample, *displaced]
                     break
-            protected_prefix = max(protected_prefix, dresses.index(sample) + 1)
+            reviewed_samples.add(sample["key"])
         after = {}
         for i, day, item in zip(indices, days, dresses):
             original = before[item["key"]]
@@ -258,7 +269,7 @@ def schedule_dates(config, items, capacity):
     movable_dresses = {item["key"]: item for item in movable if item["kind"] == "vestido"}
     for before in assignments:
         item = movable_dresses.get(before["key"])
-        if item is None or before["key"] in linked_dress_keys or before["margin_days"] >= 0:
+        if item is None or before["key"] in linked_dress_keys or not before["requires_margin_approval"]:
             continue
         finish = calendar_date(before["finish"])
         alternatives_for_item = (
@@ -268,11 +279,22 @@ def schedule_dates(config, items, capacity):
             for other in sorted(scheduled_dresses[day], key=date_priority)
             if other["key"] not in linked_dress_keys and calendar_date(other["due"]) >= finish
         )
-        candidate = next(alternatives_for_item, None)
+        late = before["margin_days"] < 0
+        fallback = None
+        candidate = None
+        for day, other in alternatives_for_item:
+            if ((calendar_date(item["due"]) - day).days >= MIN_DELIVERY_MARGIN_DAYS
+                    and (calendar_date(other["due"]) - finish).days >= MIN_DELIVERY_MARGIN_DAYS):
+                candidate = (day, other)
+                break
+            if late and fallback is None:
+                fallback = (day, other)
+        candidate = candidate or fallback
         if candidate is not None:
             day, other = candidate
             alternatives.append({
-                "reason": "intercambio_por_atraso_requiere_aprobacion",
+                "reason": ("intercambio_por_atraso_requiere_aprobacion" if late
+                           else "intercambio_por_margen_corto_requiere_aprobacion"),
                 "urgent_before": before,
                 "urgent_after": row(item, day, "intercambio_propuesto"),
                 "scheduled_before": row(other, day, "programada_conservada"),
@@ -316,18 +338,26 @@ def verified_local_time(value):
         return False
 
 
+def material_assigned(item):
+    # A verified N/A inventory item means lace does not apply, but material is assigned.
+    for ref in item.get("lace_refs") or []:
+        if str(ref.get("id", "")).isdecimal() and (ref.get("name") or "").strip().casefold() == "n/a":
+            return True
+    return item.get("lace_assigned")
+
+
 def date_priority(item):
     dress = item["kind"] == "vestido"
     return (
         item["due"],
-        dress and item.get("lace_assigned") is not True,
+        dress and material_assigned(item) is not True,
         retailer_rank(item)[0] if dress else 0,
         item.get("item_id", "~"),
     )
 
 
 def accessory_capacity(dress_capacity):
-    return min(EXTRA_SLOTS, MAX_POSITION - dress_capacity)
+    return MAX_POSITION - dress_capacity
 
 
 def assign_hours(items, capacity):

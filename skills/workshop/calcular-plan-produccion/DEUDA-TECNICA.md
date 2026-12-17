@@ -1,11 +1,5 @@
 # Deuda técnica de Taller
 
-## Pendiente — Buscar fechas para accesorios independientes
-
-Para un accesorio confirmado como independiente, el planificador todavía empieza a buscar fecha desde el viernes alcanzado por la fila de vestidos. Esto puede dejar huecos de accesorios sin usar y generar atrasos evitables.
-
-**Criterio de resolución:** un accesorio independiente usa el primer viernes habilitado con cupo de accesorios, aunque la fila de vestidos ya haya avanzado. Se mantienen los cierres, las fechas Programadas y las asignaciones de vestidos.
-
 ## Pendiente — Entregar a Calcular el vínculo entre accesorio y vestido
 
 Calcular ya acepta `dress_key`, pero Reunir todavía no entrega ese vínculo. No se ha definido qué dato de Monday permitirá comprobarlo.

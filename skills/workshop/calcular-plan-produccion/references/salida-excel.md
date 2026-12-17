@@ -10,7 +10,7 @@ Ordena las secciones de arriba hacia abajo:
 
 Si se pidió prioridad de muestras, muestra qué muestras tienen encaje, qué fechas se adelantaron y qué pedidos se desplazaron respecto al cálculo sin prioridad. Conserva el ID de Monday y el nombre para comparar ambos resultados.
 
-Presenta `margen_corto_por_revisar` como **Por revisar: margen menor de 7 días** junto al vestido. Conserva el margen numérico y distingue esta alerta de margen cero y de atraso.
+Presenta `margen_corto_por_revisar` como **Por revisar: margen menor de 7 días** junto al vestido o accesorio. Conserva el margen numérico y distingue esta alerta de margen cero y de atraso. Si `requires_margin_approval` es `true`, señala **Requiere aprobación del Taller antes de aplicar**, tanto en el plan base como en los intercambios.
 
 Presenta `programada_en_viernes_cerrado` como **Por revisar: fecha Programada en viernes cerrado** junto al pedido. Si es una reserva fuera del rango, identifícala por ID y fecha en la observación de cupo, sin agregarla al plan base.
 

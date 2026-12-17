@@ -4,6 +4,8 @@
 
 ### Taller
 
-- **Calcular plan de producción.** Adelantar una muestra con encaje no puede dejar a un vestido desplazado con menos de siete días de margen. Las fechas Programadas que caen en un viernes cerrado se conservan y se señalan para revisión. Los accesorios vinculados comparten fecha con su vestido, tienen cupo propio y no reciben posiciones después de las 23:00.
+- **Calcular plan de producción.** Aplica un margen mínimo de siete días a las fechas nuevas o recalculadas de vestidos y accesorios. Los márgenes inferiores se marcan para aprobación. Los intercambios se muestran por separado y priorizan las opciones que cumplen el mínimo para ambos vestidos. Las fechas Programadas en viernes cerrados se conservan y se señalan para revisión.
+- **Accesorios en el plan.** Los independientes buscan el primer viernes habilitado con cupo propio. Los vinculados comparten fecha con su vestido y su margen también se protege al adelantar muestras. Las posiciones de accesorios empiezan después del cupo de vestidos elegido para la corrida y terminan a las 23:00.
+- **Prioridad de muestras.** Un vínculo verificado a «N/A» cuenta como material asignado. Una muestra que no puede adelantarse no impide evaluar las demás. Las pruebas cubren el margen mínimo, los intercambios y el último lugar disponible para accesorios sin mover fechas Programadas.
 - **Aplicar plan de producción.** Vestidos en Monday es el único destino. Se copian las fechas y horas aprobadas sin reordenar y se verifican antes de marcar cada pedido elegible como Programada. Mover un pedido ya Programado sigue requiriendo aprobación específica.
 - **Programar producción de vestidos.** El orquestador ya no pregunta por el destino: pasa el plan y el alcance autorizado al paso de aplicación en Monday. El Excel sigue siendo para revisión y aprobación.
