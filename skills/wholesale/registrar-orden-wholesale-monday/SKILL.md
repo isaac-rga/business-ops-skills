@@ -21,6 +21,7 @@ Parte de la factura preparada para la tienda. Busca la orden por número de fact
 
    - Crear solo fichas faltantes en **Entrantes**, con el nombre indicado abajo.
    - Completar o corregir solo **Retailer**, **Vestido** y **Link to Vestido** cuando haga falta.
+   - Registrar en **Actualizaciones** las referencias visuales que la tienda compartió para ese producto, con una breve descripción y las imágenes correspondientes adjuntas a la actualización.
 
    Conserva datos correctos, nombres y grupos existentes; no dupliques fichas. Ante coincidencias dudosas, pide aclaración antes de escribir.
 
@@ -31,8 +32,10 @@ Parte de la factura preparada para la tienda. Busca la orden por número de fact
 
    Asigna la tienda en **Retailer**. En la columna **Vestido**, selecciona el modelo del vestido. Si el vestido pertenece a una orden de muestras, selecciona ambos valores en esa columna: el modelo y **SAMPLE**. Para un accesorio, selecciona **Accesorio**. Vincula cada registro a la orden mediante **Link to Vestido**. Las líneas de servicios y recargos se quedan en la factura.
 
-   Requieren autorización aparte: publicar o editar actualizaciones o respuestas, adjuntar archivos al producto, programar producción y modificar otros campos o estados. Los importes y el PDF permanecen en la orden de la tienda (paso 1).
+   Para las referencias visuales, revisa el correo, la orden de compra y sus adjuntos (por ejemplo, fotos de la novia con el vestido o referencias de modificaciones). Asocia cada imagen al producto correcto y describe únicamente lo que la tienda indicó, distinguiendo una referencia visual de una modificación confirmada. Comprueba las actualizaciones existentes para no duplicarlas. Si no puedes identificar el producto, interpretar la referencia con certeza o adjuntar la imagen, informa la discrepancia y pide aclaración; no inventes ni des por completada esa referencia. Verifica que las imágenes queden adjuntas a la actualización correcta.
 
-   Una actualización o respuesta autorizada solo contiene especificaciones para el taller, sin datos comerciales: precios e importes con o sin símbolo (incluidos USD), descuentos, cargos o saldos. Revisa antes de guardar y comprueba después leyendo lo guardado.
+   Requieren autorización aparte: publicar o editar otras actualizaciones o respuestas, adjuntar otros archivos al producto, programar producción y modificar otros campos o estados. Los importes y el PDF permanecen en la orden de la tienda (paso 1).
 
-**Cierre.** Verifica solo mediante lectura el grupo, nombre, PDF, estado, importes y fechas de la orden; un registro por producto con los tres campos correctos; y el grupo **Entrantes** y el nombre cotejado con el correo o PO para las fichas nuevas. Informa discrepancias sin modificar datos.
+   Toda actualización o respuesta, incluidas las referencias visuales, solo contiene especificaciones para el taller, sin datos comerciales: precios e importes con o sin símbolo (incluidos USD), descuentos, cargos o saldos. Revisa antes de guardar y comprueba después leyendo lo guardado.
+
+**Cierre.** Verifica solo mediante lectura el grupo, nombre, PDF, estado, importes y fechas de la orden; un registro por producto con los tres campos correctos; y el grupo **Entrantes** y el nombre cotejado con el correo o PO para las fichas nuevas; y las referencias visuales aplicables, con la descripción y las imágenes adjuntas correctas, sin datos comerciales. Informa discrepancias sin modificar datos.
